@@ -1,0 +1,88 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual Environments
+env/
+venv/
+.venv/
+ENV/
+
+# Environment Variables and Secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials.json
+*.pem
+*.key
+
+# FastAPI and Server Logs
+*.log
+logs/
+uvicorn.pid
+
+# PostgreSQL
+postgres_data/
+pgdata/
+*.sql.gz
+*.dump
+*.backup
+
+# Hindsight Local Data
+hindsight_data/
+hindsight_cache/
+.hindsight/
+
+# AI and LLM Cache
+.cache/
+model_cache/
+models_cache/
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing and Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Python Development Tools
+.mypy_cache/
+.ruff_cache/
+.pytype/
+
+# IDE and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Docker Local Configuration
+docker-compose.override.yml
+.docker/
+
+# Operating System
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary Files
+tmp/
+temp/
+*.tmp
+*.bak

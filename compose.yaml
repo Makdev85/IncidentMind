@@ -1,0 +1,15 @@
+services:
+  hindsight:
+    image: ghcr.io/vectorize-io/hindsight:latest
+    environment:
+      HINDSIGHT_API_LLM_PROVIDER: ollama
+      HINDSIGHT_API_LLM_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434/v1}
+      HINDSIGHT_API_LLM_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - history:/home/hindsight/.pg0
+volumes:
+  history:

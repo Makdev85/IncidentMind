@@ -1,0 +1,177 @@
+@import "@fontsource-variable/inter/index.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-[#f6f8fc] text-[#17213a] text-sm antialiased;
+    font-family: "Inter Variable", sans-serif;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  svg.lucide {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    stroke-width: 1.9;
+  }
+  h1 {
+    @apply text-2xl sm:text-3xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-2xl font-bold tracking-tight pr-8;
+  }
+  h3 {
+    @apply font-semibold text-base tracking-tight;
+  }
+  b {
+    @apply font-semibold;
+  }
+  button {
+    @apply transition-colors;
+  }
+  button:disabled {
+    @apply opacity-60 cursor-wait;
+  }
+  button:focus-visible,
+  summary:focus-visible {
+    @apply outline-indigo-400 outline-offset-2;
+  }
+  aside {
+    @apply fixed top-0 left-0 h-dvh w-[232px] z-30 bg-[#10192f] text-slate-300 flex-col px-4 py-6;
+  }
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    @apply w-full bg-white rounded-lg border border-slate-200 shadow-sm py-2.5 px-3 text-sm font-normal outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-500;
+  }
+  form {
+    @apply grid gap-4 mt-5;
+  }
+  label {
+    @apply font-semibold;
+  }
+  label :is(input:not([type="checkbox"]), select, textarea) {
+    @apply mt-1.5;
+  }
+  dialog {
+    @apply w-[660px] max-w-[95vw] max-h-[90dvh] rounded-2xl text-inherit shadow-2xl;
+    overflow-wrap: anywhere;
+  }
+  dialog::backdrop {
+    background: #0a143577;
+    backdrop-filter: blur(3px);
+  }
+  pre {
+    @apply whitespace-pre-wrap rounded-lg p-4 bg-slate-900 text-slate-100 text-xs;
+  }
+}
+@layer components {
+  .brand {
+    @apply rounded-xl p-2 bg-indigo-500;
+  }
+  .brand svg {
+    @apply w-6 h-6;
+  }
+  .nav {
+    @apply rounded-lg py-3 px-4 flex gap-3 items-center font-medium mb-1 hover:bg-white/10;
+  }
+  .nav.selected {
+    @apply bg-indigo-600 text-white;
+  }
+  .primary,
+  .secondary,
+  .link {
+    @apply inline-flex gap-2 items-center justify-center font-semibold;
+  }
+  .primary,
+  .secondary {
+    @apply py-2.5 px-4 rounded-lg shadow-sm;
+  }
+  .primary {
+    @apply bg-indigo-600 hover:bg-indigo-700 text-white;
+  }
+  .secondary {
+    @apply bg-white border hover:bg-slate-50;
+  }
+  .icon {
+    @apply p-2 rounded-lg text-slate-500 hover:bg-slate-100;
+  }
+  .link {
+    @apply text-indigo-600 hover:text-indigo-800 text-[13px];
+  }
+  .link svg {
+    @apply w-4 h-4;
+  }
+  .hero {
+    @apply relative overflow-hidden p-6 sm:p-8 text-white rounded-2xl;
+    background: linear-gradient(111deg, #172956, #3539a0 60%, #6255eb);
+  }
+  .hero > svg {
+    mask-image: linear-gradient(90deg, transparent, #000 55%);
+  }
+  .panel {
+    @apply rounded-2xl bg-white border border-[#e3e8f1] shadow-[0_2px_4px_#17213a04];
+  }
+  .stat {
+    @apply flex flex-wrap items-center text-left gap-3 sm:gap-4 p-4 sm:p-5 hover:border-indigo-300;
+  }
+  .tile {
+    @apply p-3 rounded-xl;
+  }
+  .tile svg {
+    @apply w-[22px] h-[22px];
+  }
+  .blue {
+    @apply bg-indigo-50 text-indigo-600;
+  }
+  .orange,
+  .High {
+    @apply bg-orange-50 text-orange-700;
+  }
+  .red,
+  .Critical {
+    @apply bg-rose-50 text-rose-600;
+  }
+  .green,
+  .Low {
+    @apply bg-emerald-50 text-emerald-700;
+  }
+  .Medium {
+    @apply bg-amber-50 text-amber-700;
+  }
+  .badge {
+    @apply py-1 w-16 rounded-md text-xs font-semibold text-center;
+  }
+  .muted {
+    @apply text-slate-500 text-[13px] leading-5;
+  }
+  .dot {
+    @apply rounded-full h-1.5 w-1.5;
+  }
+  .radar {
+    @apply bg-indigo-50 text-indigo-500 p-4 rounded-full;
+    box-shadow:
+      0 0 0 7px white,
+      0 0 0 8px #eef2ff,
+      0 0 0 15px #fafbff;
+  }
+  .radar svg {
+    @apply w-8 h-8;
+  }
+  .row {
+    @apply px-3 sm:px-5 py-4 flex items-center gap-2 sm:gap-4 text-left w-full border-t border-slate-100 hover:bg-indigo-50;
+  }
+  .warning {
+    @apply bg-amber-50 text-amber-900 p-3 rounded-lg mt-3;
+  }
+  .prose h3 {
+    @apply mb-1 mt-4 text-sm;
+  }
+  .prose p,
+  .prose li {
+    @apply whitespace-pre-wrap mb-1.5 leading-6;
+  }
+}
