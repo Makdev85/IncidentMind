@@ -58,7 +58,7 @@ def retain(case: Incident):
         f"Unsuccessful attempts: {case.failed_attempts or 'None recorded'}\n"
         f"Verified resolution: {case.resolution}"
     )
-    with memory() as client:
+    with memory(timeout=settings.hindsight_retain_timeout) as client:
         result = client.retain(
             bank_id=settings.hindsight_bank,
             document_id=f"INC-{case.id}",

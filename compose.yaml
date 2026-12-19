@@ -1,15 +1,121 @@
+x-database: &database
+  POSTGRES_DB: ${POSTGRES_DB:-incidentmind}
+  POSTGRES_USER: ${POSTGRES_USER:-incidentmind}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+
 services:
-  hindsight:
-    image: ghcr.io/vectorize-io/hindsight:latest
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: *database
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+  ollama:
+    # Ollama 0.40.24
+    image: ollama/ollama@sha256:f9a92abdf334d4b28a0f4549ba42b155382ed8cfb154e9a88411daa61fad8c60
+    restart: unless-stopped
     environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      # Match FastAPI's context size to avoid reloading between AI requests.
+      OLLAMA_CONTEXT_LENGTH: "16384"
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
+    volumes:
+      - ollama_data:/root/.ollama
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        (
+          until ollama list >/dev/null 2>&1; do sleep 2; done
+          until ollama show "$$OLLAMA_MODEL" >/dev/null 2>&1 || ollama pull "$$OLLAMA_MODEL"; do
+            echo "Model download failed, retrying in 30 seconds"
+            sleep 30
+          done
+        ) &
+        exec ollama serve
+    healthcheck:
+      test: ["CMD-SHELL", 'ollama show "$$OLLAMA_MODEL" >/dev/null']
+      interval: 15s
+      timeout: 10s
+      start_period: 30m
+      retries: 4
+
+  hindsight:
+    # Hindsight 1.3.2, matching the Python client
+    image: ghcr.io/vectorize-io/hindsight@sha256:ca6b4698ea4ce9f1df45cd539fa3f558939ac4a6e6917af0f4c5c0603ec94272
+    restart: unless-stopped
+    stop_grace_period: 1m
+    depends_on:
+      ollama:
+        condition: service_started
+    environment:
+      HINDSIGHT_API_WORKER_ID: hindsight
       HINDSIGHT_API_LLM_PROVIDER: ollama
-      HINDSIGHT_API_LLM_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434/v1}
+      # A CPU-only server may queue retention behind a consolidation request.
+      HINDSIGHT_API_RETAIN_LLM_TIMEOUT: "480"
+      HINDSIGHT_API_CONSOLIDATION_LLM_TIMEOUT: "240"
+      HINDSIGHT_API_LLM_BASE_URL: http://ollama:11434/v1
       HINDSIGHT_API_LLM_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     ports:
       - "127.0.0.1:8888:8888"
     volumes:
       - history:/home/hindsight/.pg0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8888/health', timeout=5)"]
+      interval: 15s
+      timeout: 10s
+      start_period: 5m
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      <<: *database
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      OLLAMA_API_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:1.7b}
+      HINDSIGHT_API_URL: http://hindsight:8888
+      HINDSIGHT_RETAIN_TIMEOUT: "540"
+      HINDSIGHT_BANK: ${HINDSIGHT_BANK:-incidentmind}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # Incident tracking works while the AI services warm up.
+      ollama:
+        condition: service_started
+      hindsight:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=15)"]
+      interval: 15s
+      timeout: 20s
+      start_period: 45s
+      retries: 5
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
 volumes:
+  postgres_data:
+  ollama_data:
   history:

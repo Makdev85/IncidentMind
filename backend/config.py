@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     hindsight_api_url: str = "http://localhost:8888"
     hindsight_api_key: SecretStr = SecretStr("")
     hindsight_bank: str = "incidentmind"
+    hindsight_retain_timeout: int = Field(default=90, gt=0)
 
     @property
     def database_url(self):
